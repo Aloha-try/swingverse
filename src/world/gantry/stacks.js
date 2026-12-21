@@ -5,17 +5,12 @@ import {BOX,BAY,ROW,TIER,dice,yard,stackSolids} from './plan.js'
 // The lines' colours: each box takes one, and the paint tints it.
 const liveries=[0x2f8f8a,0xa8452f,0xd99a2b,0x2b4a7b,0xd9cbb0,0x4f7a4a,0x7f9bb0,0xd96a2b,0x7a2f3a,0xe8e2d6,0x3a6f9a,0xb5503f]
 
-// One box, drawn once: the body, its end frames, its top rails and the bars
-// of its doors. White, so that each copy's own colour is its paint.
+// One box, drawn once and copied thousands of times, so it is kept to its
+// body and the frame at each end. White, so each copy's own colour is its paint.
 function box(){
   const b=new Batch(),{l,w,h}=BOX
-  const paint={kind:'paint',color:0xffffff},frame={kind:'paint',color:0xb9b2ad},bar={kind:'iron',color:0x8f8a88}
-  b.box(0,h/2,0,l-.16,h-.1,w-.1,paint)
-  for(const s of [-1,1]){
-    b.box(s*(l/2-.07),h/2,0,.14,h,w,frame)
-    b.box(0,h-.07,s*(w/2-.05),l-.2,.14,.1,frame)
-  }
-  for(const z of [-.62,-.2,.2,.62])b.box(l/2+.02,h/2,z,.05,h-.5,.05,bar)
+  b.box(0,h/2,0,l-.16,h-.1,w-.1,{kind:'paint',color:0xffffff})
+  for(const s of [-1,1])b.box(s*(l/2-.07),h/2,0,.14,h,w,{kind:'paint',color:0xb9b2ad})
   return b.geometry(true)
 }
 

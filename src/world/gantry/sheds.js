@@ -64,8 +64,14 @@ function control(ctx,b){
   b.box(x,floor+1.5,z,cab,1.4,cab,pale)
   b.box(x,floor+3.6,z,cab-.3,2.8,cab-.3,lit)
   for(const u of [-1,1])for(const v of [-1,1])b.box(x+u*(cab/2-.2),floor+3.6,z+v*(cab/2-.2),.5,2.8,.5,pale)
-  b.box(x,roof-.75,z,cab+1,1.5,cab+1,pale)
-  b.box(x,roof-.04,z,cab+.4,.08,cab+.4,{kind:'tar',color:0x4a4352})
+  b.box(x,roof-.78,z,cab+1,1.44,cab+1,pale)
+  b.box(x,roof-.03,z,cab+1,.06,cab+1,{kind:'tar',color:0x4a4352})
+  // A landing mark on the roof.
+  const mark={kind:'paint',color:0xe2b23a}
+  b.rod([x,roof,z-.5],[x,roof+.03,z-.5],5.2,mark,24,5.2)
+  b.rod([x,roof+.03,z-.5],[x,roof+.05,z-.5],4.7,{kind:'tar',color:0x4a4352},24,4.7)
+  for(const s of [-1,1])b.box(x+s*1.5,roof+.07,z-.5,.6,.04,4.6,mark)
+  b.box(x,roof+.07,z-.5,3,.04,.6,mark)
   ctx.solid(x,(floor+roof)/2,z,cab+1,roof-floor,cab+1)
   // Radar and aerials on the roof's back edge.
   b.rod([x+4,roof,z+5],[x+4,roof+11,z+5],.25,pale,6,.12)

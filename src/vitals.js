@@ -2,7 +2,7 @@
 // reaches and any failure as a tally: no session, browser or network ID, no
 // user agent, only a coarse device class and GPU family; and from an iPhone
 // or iPad, which of Apple's screens it has and which Safari (below).
-import {mapName} from './map.js'
+import {mapName,trial} from './map.js'
 import {life,beat,helds,bandOf} from './alive.js'
 import {MB} from './budget.js'
 export const stages=['page','scene','world','frame','input','failed']
@@ -462,6 +462,8 @@ export function tally({send,allowed=()=>true,device='desktop',city=null,now=()=>
 }
 
 export function vitals(){
+  // A map being tried out (map.js) sends nothing and keeps nothing.
+  if(trial)return null
   const current=!!__PLAY_ORIGIN__&&location.origin===__PLAY_ORIGIN__
   const coarse=matchMedia('(pointer:coarse)').matches
   let shown=-Infinity

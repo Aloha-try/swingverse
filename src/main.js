@@ -84,8 +84,7 @@ const later=()=>new Promise(resolve=>requestAnimationFrame(()=>resolve()))
 // city there to arrive, in seconds, as the way to a course's start does.
 const TRIP=14
 const gfx=graphics(params,proof,{city:mapName}),{low,quality,portions}=gfx
-// A map being tried out sends nothing: no vitals, no play counts, no runs.
-const report=proof||trial?null:vitals()
+const report=proof?null:vitals()
 // A step of the level of detail is told before anything is made again for
 // it (alive.js, acts): this hears of it first.
 quality.on(()=>report?.act('size'))

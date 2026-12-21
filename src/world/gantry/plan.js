@@ -13,7 +13,7 @@ export const edges = [['x',-300,1],['x',300,-1],['z',-330,1],['z',250,-1]]
 export const waterAt = (x,z) => z < QUAY
 // Where the player arrives: the roof of the control tower, facing the water.
 export const tower = {x:0, z:166, shaft:9, cab:15, floor:38, roof:44.5}
-export const summit = {position:[tower.x,tower.roof+.02,tower.z-2], yaw:0}
+export const summit = {position:[tower.x,tower.roof+.02,tower.z-5.5], yaw:0, pitch:.3}
 
 // A small seeded generator, so every build stacks the same boxes.
 export function dice(seed) {
@@ -237,6 +237,6 @@ export function stackSolids(block,solid) {
 // The tall lamps: a mast with a ring of floodlights, where the roads cross
 // and along the quay.
 export const lamps = [
-  [-90,-46],[-90,18],[-90,84],[76,-46],[76,18],[76,84],
+  [-100,-46],[-100,18],[-100,84],[86,-46],[86,18],[86,84],
   [-115,-88],[20,-88],[165,-88],[-200,122],[-45,122],[150,122]
 ].map(([x,z]) => ({x,z,top:GROUND+42}))
