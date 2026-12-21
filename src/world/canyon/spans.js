@@ -14,7 +14,7 @@ function road(ctx,b,c,random){
   for(const s of [-1,1]){
     b.box(mid,y+.6,z+s*(w/2-.15),span,1.2,.3,paint)
     // The arch under each edge, and its posts up to the deck.
-    const rise=Math.min(26,span*.16),N=12
+    const rise=Math.min(26,span*.16),N=10
     let last=null
     for(let k=0;k<=N;k++){
       const u=k/N,x=x0+span*u,ay=y-h-1-rise*(1-4*u*(1-u))
@@ -37,7 +37,7 @@ function rail(ctx,b,c){
   const {x0,x1,y,z,w,h}=c,span=x1-x0,mid=(x0+x1)/2,paint={kind:'paint',color:paints[(c.seed+2)%paints.length]}
   b.box(mid,y-h/2,z,span,h,w,iron)
   for(const s of [-.72,.72])b.box(mid,y+.12,z+s,span,.18,.14,{kind:'zinc',color:0x8f95a3})
-  const top=y+6.6,N=Math.max(4,Math.round(span/11)),step=span/N
+  const top=y+6.6,N=Math.max(4,Math.round(span/14)),step=span/N
   for(const s of [-1,1]){
     const e=z+s*(w/2-.4)
     b.box(mid,top,e,span,.8,.8,paint)
@@ -58,7 +58,7 @@ function rail(ctx,b,c){
 function foot(ctx,b,c){
   const {x0,x1,y,z,w,h}=c,span=x1-x0,mid=(x0+x1)/2
   b.box(mid,y-h/2,z,span,h,w,{kind:'wood',color:0x8a5a48})
-  const N=Math.max(6,Math.round(span/9)),step=span/N,color=neons[c.seed%neons.length]
+  const N=Math.max(6,Math.round(span/11)),step=span/N,color=neons[c.seed%neons.length]
   for(const s of [-1,1]){
     const e=z+s*(w/2-.08)
     b.box(mid,y+1.1,e,span,.1,.1,pale)
@@ -67,7 +67,7 @@ function foot(ctx,b,c){
       const x=x0+k*step,u=k/N,cy=y+1.3+10*4*(u-.5)*(u-.5)
       b.box(x,y+.55,e,.1,1.1,.1,iron)
       if(last)b.beam(last,[x,cy,e],.16,.16,cord)
-      if(k&&k<N)b.box(x,(y+1.1+cy)/2,e,.06,cy-y-1.1,.06,cord)
+      if(k&&k<N&&k%2===0)b.box(x,(y+1.1+cy)/2,e,.06,cy-y-1.1,.06,cord)
       last=[x,cy,e]
     }
   }
@@ -79,8 +79,8 @@ function foot(ctx,b,c){
 function pipe(ctx,b,c){
   const {x0,x1,y,z,h}=c,r=h/2,span=x1-x0
   const tone=[0xa8452f,0x8f95a3,0x2c8f93,0xcfa15a][c.seed%4]
-  b.rod([x0,y-r,z],[x1,y-r,z],r,{kind:'zinc',color:tone},10,r,false)
-  for(let x=x0+6;x<x1;x+=18)b.rod([x,y-r,z],[x+.6,y-r,z],r+.3,iron,10,r+.3)
+  b.rod([x0,y-r,z],[x1,y-r,z],r,{kind:'zinc',color:tone},8,r,false)
+  for(let x=x0+6;x<x1;x+=26)b.rod([x,y-r,z],[x+.6,y-r,z],r+.3,iron,8,r+.3)
   // A thinner line strapped along it.
   b.rod([x0,y+.3,z+.4],[x1,y+.3,z+.4],.3,{kind:'paint',color:0xe2b23a},6,.3,false)
   b.sphere(x0+span/2,y+.9,z,.4,.4,.4,red,6,4)
@@ -101,11 +101,10 @@ function girder(ctx,b,c){
 function cable(ctx,b,c,random){
   const {x0,x1,y,z,h}=c,span=x1-x0,color=neons[c.seed%neons.length]
   for(const [dy,dz,r] of [[-h/2,0,.2],[-h+.1,.22,.1],[-.1,-.2,.1]])b.rod([x0,y+dy,z+dz],[x1,y+dy,z+dz],r,cord,5,r,false)
-  const N=Math.round(span/7)
+  const N=Math.round(span/9)
   for(let k=1;k<N;k++){
     const x=x0+span*k/N,drop=.7+.5*Math.sin(k*1.7)
-    b.box(x,y-h-drop/2,z,.04,drop,.04,cord)
-    b.box(x,y-h-drop-.25,z,.42,.5,.42,k%3?warm:{kind:'light',color,glow:2.4})
+    b.box(x,y-h-drop*.5,z,.42,.5,.42,k%3?warm:{kind:'light',color,glow:2.4})
   }
   if(random()<.5)ctx.glow?.((x0+x1)/2,y-1.5,z,16,color,.6)
 }

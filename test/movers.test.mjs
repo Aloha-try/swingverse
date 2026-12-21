@@ -45,7 +45,7 @@ const map = await import('../src/map.js')
 
 test('a map being tried out: only its address opens it, and it is never the last city',()=>{
   stored.clear()
-  assert.deepEqual(map.trials.map(c=>c.name),['gantry'])
+  assert.deepEqual(map.trials.map(c=>c.name),['gantry','canyon'])
   assert.equal(map.chosenMap('?map=gantry'),'gantry')
   assert.equal(map.chosenMap('?map=gantry','#room=sunset-2'),'gantry')
   assert.equal(map.chosenMap(''),'manhattan')

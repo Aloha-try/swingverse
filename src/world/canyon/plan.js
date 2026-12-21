@@ -94,10 +94,12 @@ export const buildings = (() => {
     for (let z = SOUTH+6; z < NORTH-34;) {
       const w = 17+Math.round(random()*20), mid = z+w/2
       const room = half(mid)-CHANNEL
+      // One lot in four is left to the rock, but for a house at its foot.
+      const bare = random() < .26
       let y = FLOOR, level = 0
-      while (y < RIM-26) {
+      while (y < RIM-58) {
         const tall = level > 0 && random() < .13
-        const h = Math.min(RIM-8-y,tall ? 74+random()*56 : level ? 15+random()*42 : 22+random()*62)
+        const h = Math.min(RIM-36-y,tall ? 74+random()*56 : level ? 15+random()*42 : 22+random()*62)
         if (h < 12) break
         const reach = Math.max(9,Math.min(room,tall ? 13+random()*9 : 10+random()*Math.min(34,room-6)))
         const d = tall ? Math.min(w,15+random()*5) : w-random()*3
@@ -105,7 +107,7 @@ export const buildings = (() => {
         const front = centre(mid)+side*(half(mid)-reach)
         const back = deepest(side,zc-d/2,zc+d/2,y,y+h)+side*3
         // Skip a lot now and then, to let the rock show.
-        if (random() > .22 || !level)
+        if (random() > (bare ? .8 : .2) || !level)
           list.push({side,x:(front+back)/2,y:y+h/2,z:zc,w:Math.abs(back-front),h,d,front,back,
             style:Math.floor(random()*6),tall,ground:!level,seed:Math.floor(random()*1e6)})
         y += h+(tall ? 10 : 8)+random()*30
@@ -151,6 +153,8 @@ export const crossings = (() => {
     for (let z = SOUTH+20+(level*23)%pitch; z < NORTH-56; z += pitch) {
       const at = z+(random()-.5)*20, y = height+(random()-.5)*12
       let kind = kinds[Math.floor(random()*kinds.length)]
+      // Nothing crosses the first look down the canyon from the deck.
+      if (level > 4 && at > NORTH-190) continue
       // The heavy bridges keep to the lower decks, and the rim to light ones.
       if (level > 4 && (kind === 'road' || kind === 'rail')) kind = level > 5 ? 'cable' : 'foot'
       const [w,h] = sizes[kind]
@@ -197,8 +201,8 @@ export function movers() {
 
 // ---- Where the player arrives ---------------------------------------------
 // A deck out over the gap from the headwall's rim, looking down the canyon.
-export const deck = {x:centre(NORTH-14),y:RIM,z:NORTH-14,w:22,d:36,h:1.2}
-export const summit = {position:[deck.x,deck.y+.02,deck.z-8], yaw:0, pitch:.42}
+export const deck = {x:centre(NORTH-12),y:RIM,z:NORTH-12,w:14,d:30,h:1.2}
+export const summit = {position:[deck.x,deck.y+.02,deck.z-9.5], yaw:0, pitch:.34}
 
 // ---- Every solid ----------------------------------------------------------
 // [x, y, z, w, h, d, options]: as the stage's solid() takes them.
