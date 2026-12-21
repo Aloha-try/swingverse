@@ -202,7 +202,7 @@ export function movers() {
 // ---- Where the player arrives ---------------------------------------------
 // A deck out over the gap from the headwall's rim, looking down the canyon.
 export const deck = {x:centre(NORTH-12),y:RIM,z:NORTH-12,w:14,d:30,h:1.2}
-export const summit = {position:[deck.x,deck.y+.02,deck.z-9.5], yaw:0, pitch:.34}
+export const summit = {position:[deck.x,deck.y+.02,deck.z-12], yaw:0, pitch:.17}
 
 // ---- Every solid ----------------------------------------------------------
 // [x, y, z, w, h, d, options]: as the stage's solid() takes them.

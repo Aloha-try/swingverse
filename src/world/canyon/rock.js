@@ -3,7 +3,7 @@ import {FLOOR,WATER,RIM,NORTH,SOUTH,BAY,RIVER,OUTER,beds,columns,centre,half,dec
 
 // The rock's beds from the floor up: cold slate in the deep, rust and
 // ochre in the middle, pale sandstone at the rim.
-const strata=[0x4d4763,0x5f4f68,0x7a5566,0x96605f,0xb06d58,0xc27f5c,0xcf9567,0xdcae80,0xe6c39a]
+const strata=[0x4d4763,0x5f4f68,0x7a5566,0x96605f,0xb06d58,0xb8704e,0xc47f50,0xc98a58,0xd09a68]
 const FAR=2600
 const tint=(hex,k)=>[(hex>>16&255)/255*k,(hex>>8&255)/255*k,(hex&255)/255*k].map(v=>Math.min(1,v))
 
@@ -75,12 +75,12 @@ export function ground(ctx){
   }
   const mark={kind:'paint',color:0xe2b23a}
   for(const s of [-1,1])b.box(x+s*(w/2-1.2),y+.02,z-2,.3,.04,d-6,mark)
-  for(let v=-d/2+.6,n=0;n<4;v+=1.1,n++)b.box(x,y+.02,z+v,w-3,.04,.5,mark)
+  b.box(x,y+.02,z-d/2+.5,w-2.1,.04,.3,mark)
   // Two lamps at the lip, and a beacon mast behind.
   for(const s of [-1,1]){
-    b.rod([x+s*(w/2-1),y,z-d/2+1],[x+s*(w/2-1),y+5,z-d/2+1],.14,iron,6)
-    b.sphere(x+s*(w/2-1),y+5.3,z-d/2+1,.42,.42,.42,{kind:'light',color:0xffd08a,glow:2.4},8,5)
-    ctx.glow?.(x+s*(w/2-1),y+5.3,z-d/2+1,9,0xffd08a,1)
+    b.rod([x+s*(w/2-.4),y,z-d/2+.4],[x+s*(w/2-.4),y+4,z-d/2+.4],.09,iron,6)
+    b.sphere(x+s*(w/2-.4),y+4.3,z-d/2+.4,.36,.36,.36,{kind:'light',color:0xffd08a,glow:2.4},8,5)
+    ctx.glow?.(x+s*(w/2-.4),y+4.3,z-d/2+.4,9,0xffd08a,1)
   }
   ctx.light(x,y+4,z-6,16,0xffc27a,.7)
   b.build(ctx,{name:'Canyon Town · floor, headwall and deck'},true)
