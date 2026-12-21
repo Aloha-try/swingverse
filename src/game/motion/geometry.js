@@ -30,6 +30,9 @@ export function prepare(s, raw, id, dynamic) {
   s.vz = raw.vz || 0
   s.omega = raw.omega || 0
   s.portal = raw.portal || 0
+  // A mover a swing line may hang from (a crane's boom, its trolley): the
+  // grip then goes where it goes (strand.js). No other mover takes a line.
+  s.hold = raw.hold === true
   s.id = id
   s.dynamic = dynamic
   s.cos = s.yaw ? Math.cos(s.yaw) : 1
