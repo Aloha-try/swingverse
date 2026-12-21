@@ -96,7 +96,8 @@ const early=island&&earlyMode(params.get('early'),proof)
 // its build.
 const islandModule=island?import('./island/index.js').then(m=>{if(early)m.hire(low);return m}):null
 const builder=island?islandModule.then(m=>m.island):
-  mapName==='gantry'?import('./world/gantry/index.js').then(m=>m.bay):import('./world.js').then(m=>m.city)
+  mapName==='gantry'?import('./world/gantry/index.js').then(m=>m.bay):
+  mapName==='canyon'?import('./world/canyon/index.js').then(m=>m.canyon):import('./world.js').then(m=>m.city)
 
 function progress(value){
   const v=Math.max(Number(dial.getAttribute('aria-valuenow')),Math.round(value*100))

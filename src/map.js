@@ -18,7 +18,8 @@ export const cities = [
   {name:'sunset',label:'Sunset City'}
 ]
 export const trials = [
-  {name:'gantry',label:'Gantry Bay'}
+  {name:'gantry',label:'Gantry Bay'},
+  {name:'canyon',label:'Canyon Town'}
 ]
 const names = cities.map(c=>c.name)
 const tried = name=>trials.some(c=>c.name === name)
