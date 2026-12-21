@@ -29,7 +29,7 @@ import {closet} from './game/closet.js'
 import {webs,swatch} from './game/fiber/webs.js'
 import {racePanel} from './game/routes/panel.js'
 import {usernameSection} from './game/routes/username.js'
-import {island,remember,linkedMap,mapName,cities} from './map.js'
+import {island,trial,remember,linkedMap,mapName,cities,cityAddress} from './map.js'
 import {multiplayerPanel} from './crowd/panel.js'
 import {invited} from './crowd/rooms.js'
 import {budget} from './budget.js'
@@ -84,7 +84,8 @@ const later=()=>new Promise(resolve=>requestAnimationFrame(()=>resolve()))
 // city there to arrive, in seconds, as the way to a course's start does.
 const TRIP=14
 const gfx=graphics(params,proof,{city:mapName}),{low,quality,portions}=gfx
-const report=proof?null:vitals()
+// A map being tried out sends nothing: no vitals, no play counts, no runs.
+const report=proof||trial?null:vitals()
 // A step of the level of detail is told before anything is made again for
 // it (alive.js, acts): this hears of it first.
 quality.on(()=>report?.act('size'))
@@ -95,7 +96,8 @@ const early=island&&earlyMode(params.get('early'),proof)
 // early, the island's workers start as soon as it has come, to be ready for
 // its build.
 const islandModule=island?import('./island/index.js').then(m=>{if(early)m.hire(low);return m}):null
-const builder=island?islandModule.then(m=>m.island):import('./world.js').then(m=>m.city)
+const builder=island?islandModule.then(m=>m.island):
+  mapName==='gantry'?import('./world/gantry/index.js').then(m=>m.bay):import('./world.js').then(m=>m.city)
 
 function progress(value){
   const v=Math.max(Number(dial.getAttribute('aria-valuenow')),Math.round(value*100))
@@ -223,13 +225,15 @@ function realtime(ctx,game,wardrobe){
   for(const type of ['keydown','pointerdown','pointerup','touchend'])addEventListener(type,()=>{sound.start()},{capture:true})
   // Both records carry the look played in: three short ids, nothing more.
   const looking=()=>lookOf(wardrobe)
-  const stats=playStats(looking)
+  const stats=trial?null:playStats(looking)
   const {state,race}=game
   // One record per race attempt, beside the play counts and under their switch.
-  const attempts=raceAttempts(stats,race,()=>({course:chosen.version,physics:chosen.physics,input:ui.device,
+  const attempts=trial?null:raceAttempts(stats,race,()=>({course:chosen.version,physics:chosen.physics,input:ui.device,
     assist:assist.on,tier:low?'low':'high',veteran:!!savedBest()}),looking)
   // A finished run goes on the board from its results card.
   const board=leaderboard()
+  // A map being tried out has no board: none is asked for.
+  if(trial)board.probe=board.retry=()=>Promise.resolve(false)
   let card=0,tabbed=false,prize=[]
   // Courses players make (game/courses), once loaded, and the attempts at a
   // published one, recorded as the city's are, under its key.
@@ -343,7 +347,11 @@ function realtime(ctx,game,wardrobe){
       heard();attempts?.restart();stats?.reset();game.summit();resume()
     },
     // Make a course, from the pause menu (game/courses).
-    maker(){making().then(c=>{if(!c)return;resume();c.make()})},
+    maker(){
+      // No courses are made in a map being tried out.
+      if(trial)return ui.say('No courses in an experimental map yet',2600)
+      making().then(c=>{if(!c)return;resume();c.make()})
+    },
     // Out of a course from a link, into free roam where the player is.
     leaveCourse(){courses?.leave()},
     // On a course this browser published, its page, with its link.
@@ -358,7 +366,12 @@ function realtime(ctx,game,wardrobe){
       if(away)race.retitle()
     },
     pickCourse(entry){
-      if(entry.city&&entry.city!==mapName){location.hash='c='+entry.code+'&p='+entry.id;return}
+      if(entry.city&&entry.city!==mapName){
+        // Out of a map being tried out, the course's own city loads with it.
+        if(trial)return location.assign(cityAddress(entry.city).replace(/#.*$/,'')+'#c='+entry.code+'&p='+entry.id)
+        location.hash='c='+entry.code+'&p='+entry.id
+        return
+      }
       making().then(c=>{if(c?.choose(entry))resume()})
     }
   }
@@ -734,7 +747,8 @@ function realtime(ctx,game,wardrobe){
   const asked=params.get('crowd')
   let session=null
   function together(wait){
-    if(asked==='off'||lost||session)return
+    // No one else is in a map being tried out.
+    if(asked==='off'||lost||session||trial)return
     const mine=session={on:true,people:null}
     const wanted=()=>mine.on&&!lost
     setTimeout(()=>{
@@ -807,7 +821,7 @@ async function start(){
   const loading=load(n=>{
     downloaded=.2*n
     progress(built+downloaded)
-  },low,{sundown:sky,...art,...(island&&{flight:null})},sheets).then(scene=>{
+  },low,{sundown:sky,...art,...(mapName!=='sunset'&&{flight:null})},sheets).then(scene=>{
     report?.stage('scene')
     return scene
   }).catch(error=>{loadError=error})

@@ -1,4 +1,4 @@
-import { cities, mapName, chooseMap } from '../map.js'
+import { cities, trials, mapName, chooseMap, tryMap } from '../map.js'
 import { icon, head } from './input/ink.js'
 
 // Multiplayer, the first button of the top-right row: two people, the word
@@ -322,7 +322,7 @@ export function livePill({open, read = ask, page = document} = {}) {
 // away (`open`). `show(allowed)`: while the HUD is up.
 export function courseButton({open, current = mapName} = {}) {
   styles()
-  const here = cities.find(c=>c.name === current) ?? cities[0]
+  const here = cities.find(c=>c.name === current) ?? trials.find(c=>c.name === current) ?? cities[0]
   const root = document.createElement('nav')
   root.className = 'ink-city'
   root.setAttribute('aria-label','Course')
@@ -366,8 +366,10 @@ export function courseButton({open, current = mapName} = {}) {
 // {code, id}, or null on the city's own), main() (the city's own course),
 // race(course), make()}}. `choose`: off to the other city, on its own
 // course. `look()`: the big map. `resume()`: back to the game.
-export function mapPanel({courses, look, resume, current = mapName, choose = chooseMap}) {
-  const here = cities.find(c=>c.name === current) ?? cities[0]
+// After the cities' own, the maps being tried out (map.js, trials), marked
+// Experimental: free roam only, with no course and no board (`tryOut`).
+export function mapPanel({courses, look, resume, current = mapName, choose = chooseMap, tryOut = tryMap}) {
+  const here = cities.find(c=>c.name === current) ?? trials.find(c=>c.name === current) ?? cities[0]
   const node = document.createElement('div')
   node.className = 'map-page'
   node.setAttribute('role','group')
@@ -378,9 +380,13 @@ export function mapPanel({courses, look, resume, current = mapName, choose = cho
     `<div class="courses" role="menu" aria-label="Courses"><h3>Main courses</h3>${cities.map(c=>
       `<button type="button" class="row" role="menuitemradio" data-city="${c.name}" aria-checked="false">`+
       `<span class="rank">★</span><span class="what"><span class="name"></span><span class="by">Default</span></span>`+
+      `<span class="done"></span></button>`).join('')}${trials.length ? `<h3>Experimental</h3>` : ''}${trials.map(c=>
+      `<button type="button" class="row" role="menuitemradio" data-trial="${c.name}" aria-checked="false">`+
+      `<span class="rank">◇</span><span class="what"><span class="name"></span><span class="by">Free roam only</span></span>`+
       `<span class="done"></span></button>`).join('')}<div class="community"><h3>Community courses</h3><p class="note">Loading…</p></div></div>`
   node.innerHTML = head('map-title','Map')+body
   for (const c of cities) node.querySelector(`[data-city="${c.name}"] .name`).textContent = c.label
+  for (const c of trials) node.querySelector(`[data-trial="${c.name}"] .name`).textContent = c.label
   const list = node.querySelector('.courses'), community = node.querySelector('.community')
   let back = () => {}, close = () => {}, picker = null
 
@@ -391,6 +397,7 @@ export function mapPanel({courses, look, resume, current = mapName, choose = cho
     node.querySelector('header').outerHTML = head('map-title','Map',from === 'play')
     const now = courses?.host.current() ?? null
     for (const row of list.querySelectorAll('[data-city]')) row.setAttribute('aria-checked',String(!now && row.dataset.city === here.name))
+    for (const row of list.querySelectorAll('[data-trial]')) row.setAttribute('aria-checked',String(row.dataset.trial === here.name))
     panel.append(node)
     if (courses) {
       picker ??= courses.load().then(m=>m.picker(community,courses.host,()=>resume?.())).catch(()=>{ picker = null })
@@ -407,6 +414,12 @@ export function mapPanel({courses, look, resume, current = mapName, choose = cho
     if (act === 'view') return look?.()
     if (act === 'make') return courses?.host.make()
     // A city's own course: here, from its start; the other city's, there.
+    const trying = hit.closest('[data-trial]')
+    if (trying) {
+      e.preventDefault()
+      if (trying.dataset.trial !== here.name) tryOut(trying.dataset.trial)
+      return resume?.()
+    }
     const row = hit.closest('[data-city]')
     if (!row) return
     e.preventDefault()
