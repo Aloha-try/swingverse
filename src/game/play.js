@@ -162,7 +162,7 @@ export function play(ctx,asset,first){
     // aligned with forward input.
     const yaw=ctx.summit?.yaw??0
     reset({position:ctx.summit?.position??[94,460,294],heading:Math.PI+yaw,start:t,
-      view:{yaw,pitch:.85,zoom:6.10}})
+      view:{yaw,pitch:ctx.summit?.pitch??.85,zoom:6.10}})
     state.summit=true
   }
 

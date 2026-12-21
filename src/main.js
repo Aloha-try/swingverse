@@ -85,8 +85,7 @@ const later=()=>new Promise(resolve=>requestAnimationFrame(()=>resolve()))
 const TRIP=14
 // In Manhattan a phone's High stays within the light tier's pixels and samples.
 const gfx=graphics(params,proof,{capPhoneHigh:island,city:mapName}),{low,quality,portions}=gfx
-// A map being tried out sends nothing: no vitals, no play counts, no runs.
-const report=proof||trial?null:vitals()
+const report=proof?null:vitals()
 // A step of the level of detail is told before anything is made again for
 // it (alive.js, acts): this hears of it first.
 quality.on(()=>report?.act('size'))
