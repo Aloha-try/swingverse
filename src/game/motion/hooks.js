@@ -10,8 +10,9 @@ export function hooks(geo) {
   const next = new Vector3(), at = new Vector3(), projected = new Vector3()
   const vel = new Vector3(), radial = new Vector3()
   const clear = (origin,anchor) => !geo.occluded(origin,anchor)
-  // The solid the last pick was found on, or -1.
-  let found = -1, source = -1
+  // The solid the last pick was found on, or -1; and the solid itself
+  // when it is one that moves (geometry.js, hold), else null.
+  let found = -1, source = -1, mover = null, holder = null
 
   function pick(origin,dir,velocity,avoid,side,power=false,clearance=0) {
     const {x,y,z} = origin
@@ -90,6 +91,7 @@ export function hooks(geo) {
       const entry = pool[candidates.length] ??= {point:new Vector3(),cost:0}
       entry.point.set(ax,ay,az)
       entry.id = source
+      entry.mover = mover
       if (avoid) cost += 3*Math.max(0,1-entry.point.distanceToSquared(avoid)/144)
       entry.cost = cost
       candidates.push(entry)
@@ -153,8 +155,9 @@ export function hooks(geo) {
     }
 
     for (const s of geo.query(x-reach,z-reach,x+reach,z+reach,nearby)) {
-      if (!s.grip || s.dynamic || s.maxY < floor || s.minY > y+reach) continue
+      if (!s.grip || s.dynamic && !s.hold || s.maxY < floor || s.minY > y+reach) continue
       source = s.id
+      mover = s.dynamic ? s : null
       const {cos:c,sin:q} = s, w = s.w*.5, d = s.d*.5
       if (s.r) cylinder(s)
       else {
@@ -183,6 +186,7 @@ export function hooks(geo) {
     candidates.sort((a,b) => a.cost-b.cost)
     let best = Infinity, result = null, attempts = 0
     found = -1
+    holder = null
     for (const candidate of candidates) {
       let {point,cost} = candidate
       if (cost >= best) break
@@ -194,10 +198,11 @@ export function hooks(geo) {
         best = cost
         result = point
         found = candidate.id
+        holder = candidate.mover
       }
       if (++attempts >= 14) break
     }
     return result && result.clone()
   }
-  return {pick,clear,found:() => found}
+  return {pick,clear,found:() => found,holder:() => holder}
 }

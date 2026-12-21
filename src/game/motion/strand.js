@@ -10,7 +10,7 @@ const LOOSE = 3, OVER = .5, OVER_MIN = 8
 // A one-way rope constraint. Take up slack as we approach, pay in line
 // under load, and keep the tangential velocity on release.
 export function strand(geo,body,p,v,action) {
-  const {pick,clear,found} = hooks(geo)
+  const {pick,clear,found,holder} = hooks(geo)
   const origin = new Vector3(), axis = new Vector3(), tangent = new Vector3()
   const course = new Vector3(), aim = new Vector3(), drift = new Vector3()
   let fast = 0
@@ -19,6 +19,9 @@ export function strand(geo,body,p,v,action) {
   // `solid`: what a cast line hangs from (-1 for a hoist). `slack`: a held
   // line has gone over the top of its arc. `loose`: for how long.
   let solid = -1, slack = false, loose = 0
+  // A line cast onto something that moves: the mover, and where on it the
+  // grip is, in the mover's own frame. null for everything that stands still.
+  let carrier = null, gripU = 0, gripY = 0, gripV = 0
 
   function reset() {
     drift.set(0,0,0)
@@ -46,6 +49,18 @@ export function strand(geo,body,p,v,action) {
     fast = peak = 0
     solid = -1
     slack = false
+    carrier = null
+  }
+
+  // Hold the grip to its place on the mover it was cast onto. The line's
+  // own constraint then draws the body after it, so a boom that sweeps
+  // away gives the swing its speed. A mover whose slot was given to
+  // another, or that no longer takes a line, lets go.
+  function carry() {
+    const s = carrier
+    if (s.id !== solid || !s.dynamic || !s.hold) return false
+    action.anchor.set(s.x+s.cos*gripU+s.sin*gripV,s.y+gripY,s.z-s.sin*gripU+s.cos*gripV)
+    return true
   }
 
   function attach(dt,heading,pitch,power) {
@@ -64,6 +79,13 @@ export function strand(geo,body,p,v,action) {
     cancel()
     back = slack = false
     solid = found()
+    carrier = holder()
+    if (carrier) {
+      const dx = anchor.x-carrier.x, dz = anchor.z-carrier.z
+      gripU = carrier.cos*dx-carrier.sin*dz
+      gripV = carrier.sin*dx+carrier.cos*dz
+      gripY = anchor.y-carrier.y
+    }
     course.copy(heading)
     axis.subVectors(anchor,origin)
     length = axis.length()
@@ -201,6 +223,7 @@ export function strand(geo,body,p,v,action) {
   }
 
   function swing(dt,heading,steer,powered,pitch,rising,approach) {
+    if (carrier && !carry()) return false
     const {anchor,age} = action
     origin.copy(p).y += 1.28
     axis.subVectors(anchor,origin)
