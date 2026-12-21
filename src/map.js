@@ -6,6 +6,10 @@
 // tools and the film pick a city with it), and with ?proof and no map keeps
 // Sunset City, the city its tools were made for. Changing city reloads the
 // page, so only one city is ever in memory.
+//
+// A map being tried out (trials) is not a city: only ?map= in the address
+// opens it, in any build, and it is never kept as the player's last. It has
+// no course, no boards, no counts and no crowd (main.js).
 import { invited } from './crowd/rooms.js'
 
 const key = 'swing-map'
@@ -13,7 +17,11 @@ export const cities = [
   {name:'manhattan',label:'Manhattan'},
   {name:'sunset',label:'Sunset City'}
 ]
+export const trials = [
+  {name:'gantry',label:'Gantry Bay'}
+]
 const names = cities.map(c=>c.name)
+const tried = name=>trials.some(c=>c.name === name)
 const capture = () => typeof __CAPTURE__ !== 'undefined' && !!__CAPTURE__
 const here = () => typeof location === 'undefined' ? '' : location.search
 const fragment = () => typeof location === 'undefined' ? '' : location.hash
@@ -23,6 +31,8 @@ export const linkedMap = (hash=fragment()) => ({m:'manhattan',s:'sunset'})[cours
 
 export function chosenMap(search=here(),hash=fragment()) {
   try {
+    const trying = new URLSearchParams(search).get('map')
+    if (tried(trying)) return trying
     const asked = capture() ? new URLSearchParams(search) : null
     if (names.includes(asked?.get('map'))) return asked.get('map')
     if (linkedMap(hash)) return linkedMap(hash)
@@ -38,6 +48,7 @@ export function chosenMap(search=here(),hash=fragment()) {
 
 // Keep the city the page was opened in as the player's last.
 export function remember(name=mapName) {
+  if (tried(name)) return
   try { localStorage.setItem(key,name) } catch {}
 }
 
@@ -60,6 +71,22 @@ export function chooseMap(name) {
   else location.replace(next)
 }
 
+// The address of a map being tried out: this page's own, with the map in it
+// and nothing after the #.
+export function trialAddress(name,href=location.href) {
+  const url = new URL(href)
+  url.searchParams.set('map',name)
+  url.hash = ''
+  return url.href
+}
+
+export function tryMap(name) {
+  if (!tried(name) || name === mapName) return
+  location.assign(trialAddress(name))
+}
+
 export const mapName = chosenMap()
 export const island = mapName === 'manhattan'
-export const cityName = (name=mapName)=>cities.find(c=>c.name === name)?.label ?? ''
+// Whether the page builds a map being tried out.
+export const trial = tried(mapName)
+export const cityName = (name=mapName)=>[...cities,...trials].find(c=>c.name === name)?.label ?? ''
